@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Sorter</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Photo Sorter</h1>
+  <div class="status">
+    <span id="remaining">…</span>
+    <span id="chips"></span>
+  </div>
+  <nav>
+    <button id="btn-filter" title="Filter the queue">Filter <kbd>/</kbd></button>
+    <button id="btn-undo" title="Undo last move">Undo <kbd>Ctrl Z</kbd></button>
+    <button id="btn-help" title="Keyboard shortcuts"><kbd>?</kbd></button>
+  </nav>
+</header>
+
+<main class="table">
+  <section class="deck-area">
+    <div class="deck" id="deck"><span class="deck-count" id="deck-count">0</span><span class="deck-label">to sort</span></div>
+  </section>
+  <section class="stage" id="stage">
+    <figure class="print" id="print"></figure>
+    <figcaption class="caption" id="caption"></figcaption>
+  </section>
+</main>
+
+<footer class="piles" id="piles"></footer>
+
+<aside class="drawer" id="drawer" hidden>
+  <form id="filter-form">
+    <h2>Filter the queue</h2>
+    <fieldset>
+      <legend>Taken between</legend>
+      <div class="row">
+        <input type="date" name="date_from" aria-label="From">
+        <span>and</span>
+        <input type="date" name="date_to" aria-label="To (inclusive)">
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Kind</legend>
+      <div class="row">
+        <label><input type="radio" name="kind" value="" checked> All</label>
+        <label><input type="radio" name="kind" value="image"> Photos</label>
+        <label><input type="radio" name="kind" value="video"> Videos</label>
+      </div>
+      <label><input type="checkbox" name="include_later"> Include photos I passed on</label>
+    </fieldset>
+    <fieldset>
+      <legend>People <small>(face groups you named in Google Photos)</small></legend>
+      <input type="search" class="list-search" data-list="people-list" placeholder="Search people">
+      <div class="checklist" id="people-list"></div>
+      <label><input type="checkbox" name="people_all"> Must include everyone selected</label>
+    </fieldset>
+    <fieldset>
+      <legend>Existing albums</legend>
+      <input type="search" class="list-search" data-list="album-list" placeholder="Search albums">
+      <div class="checklist" id="album-list"></div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="filter-clear">Clear</button>
+      <button type="submit" class="primary">Apply</button>
+    </div>
+  </form>
+</aside>
+
+<dialog id="new-pile">
+  <form method="dialog" id="new-pile-form">
+    <h2>New pile</h2>
+    <label>Name <input name="name" required autocomplete="off"></label>
+    <label>Key <input name="hotkey" maxlength="1" class="key-input" placeholder="auto" autocomplete="off"></label>
+    <label class="inline"><input type="checkbox" name="place" checked> Put the current photo on it</label>
+    <p class="error" id="new-pile-error"></p>
+    <div class="actions">
+      <button type="button" id="new-pile-cancel">Cancel</button>
+      <button value="ok" class="primary">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pile-view">
+  <form method="dialog" id="pile-form">
+    <div class="pile-head">
+      <input name="name" aria-label="Pile name" autocomplete="off">
+      <label>Key <input name="hotkey" maxlength="1" class="key-input" autocomplete="off"></label>
+      <button value="save" id="pile-save">Save</button>
+      <button value="delete" id="pile-delete" class="danger">Delete pile</button>
+      <button value="close">Close</button>
+    </div>
+    <p class="error" id="pile-error"></p>
+    <p class="hint">Click a photo to take it off this pile and put it back in the queue.</p>
+    <div class="grid" id="pile-grid"></div>
+  </form>
+</dialog>
+
+<dialog id="help">
+  <form method="dialog">
+    <h2>Keys</h2>
+    <dl class="keys">
+      <dt><kbd>a</kbd>–<kbd>z</kbd> <kbd>0</kbd>–<kbd>9</kbd></dt><dd>Throw the photo on the pile with that key</dd>
+      <dt><kbd>Space</kbd></dt><dd>Pass for now: it comes back when you filter with “include photos I passed on”</dd>
+      <dt><kbd>Backspace</kbd></dt><dd>Never show this again</dd>
+      <dt><kbd>+</kbd></dt><dd>New pile (and put this photo on it)</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Undo; repeat to keep going back</dd>
+      <dt><kbd>/</kbd></dt><dd>Filter the queue</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close any panel</dd>
+    </dl>
+    <p class="hint">Click a pile to throw the photo on it; click its label to look through it.</p>
+    <div class="actions"><button class="primary">Got it</button></div>
+  </form>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
